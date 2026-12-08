@@ -64,6 +64,8 @@ Add an approved revision to cart and validate ownership, variant, and file readi
 
 **Acceptance evidence** Two designs stay distinct on one variant. Standard cart entry points reject missing or foreign revisions. Test payment and totals use Medusa's server state.
 
+**Local milestone** Order #2 has two distinct design revisions on the same shirt variant. Order #3 completed through the themed guest checkout. Supplier print templates, storage retention, and Stripe are further work. See [E-09](../decisions-and-evidence.md).
+
 ### ENG-06
 
 **Process paid orders into supplier drafts**

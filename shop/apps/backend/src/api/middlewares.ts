@@ -4,6 +4,7 @@ import { configureStoreSearch, defineMiddlewares } from '@medusajs/framework/htt
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    { matcher: "/store/ludotvor/previews", methods: ["POST"], bodyParser: { sizeLimit: "3mb" } },
     {
       method: ['POST'],
       matcher: '/store/search',

@@ -84,11 +84,13 @@ export async function renderPreview(draft: Draft) {
   const artwork = sharp(svg)
   if (draft.monochrome) artwork.grayscale()
   if (draft.product === "digital") {
-    return artwork.resize({ width: 540, height: 640, fit: "inside" }).png().toBuffer()
+    const mockup = await artwork.resize({ width: 540, height: 640, fit: "inside" }).png().toBuffer()
+    return { mockup }
   }
   const shirt = draft.product === "tshirt"
   const mockupWidth = shirt ? 475 : 310
   const { data: overprint, info } = await artwork
+    .clone()
     .resize({
       width: shirt ? 205 : 225,
       height: shirt ? 265 : 235,
@@ -96,7 +98,7 @@ export async function renderPreview(draft: Draft) {
     })
     .png()
     .toBuffer({ resolveWithObject: true })
-  return sharp(path.join(assetDirectory, shirt ? "tshirt.png" : "bag.png"))
+  const mockup = await sharp(path.join(assetDirectory, shirt ? "tshirt.png" : "bag.png"))
     .resize({ width: mockupWidth })
     .composite([
       {
@@ -107,4 +109,7 @@ export async function renderPreview(draft: Draft) {
     ])
     .png()
     .toBuffer()
+  if (!shirt) return { mockup }
+  const png = await artwork.resize({ width: 1200, height: 1600, fit: "inside" }).png().toBuffer()
+  return { mockup, artwork: png }
 }

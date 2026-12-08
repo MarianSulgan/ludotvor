@@ -18,7 +18,7 @@ export type Draft = {
   rotate: boolean
 }
 
-export type SavedDesign = { id: string; draft: Draft; preview: string }
+export type SavedDesign = { id: string; draft: Draft; preview: string; previewId?: string }
 
 export const initialDraft: Draft = {
   product: "tshirt",
@@ -92,7 +92,7 @@ export function restoreDesigns(): SavedDesign[] {
     : []
 }
 
-export function saveDesign(draft: Draft, preview: string) {
-  const design = { id: crypto.randomUUID(), draft, preview }
+export function saveDesign(draft: Draft, preview: string, previewId?: string) {
+  const design = { id: crypto.randomUUID(), draft, preview, previewId }
   localStorage.setItem(designsKey, JSON.stringify([design, ...restoreDesigns()].slice(0, 8)))
 }

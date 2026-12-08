@@ -155,7 +155,7 @@ export default async function initial_data_seed({
     service_zones: [
       {
         name: "Slovensko",
-        geo_zones: countries.map((country_code) => ({ country_code, type: "country" })),
+        geo_zones: countries.map((country_code) => ({ country_code, type: "country" as const })),
       },
     ],
   });

@@ -1,5 +1,6 @@
 import { isDraft } from "@/ludotvor/workshop-state"
 import { renderPreview } from "@/ludotvor/server/render-preview"
+import { designBackend, designOwner } from "@/ludotvor/server/designs"
 
 export const runtime = "nodejs"
 
@@ -14,8 +15,17 @@ export async function POST(request: Request) {
   }
   if (!isDraft(draft) || !draft.motifs.length) return new Response(null, { status: 400 })
 
-  const png = await renderPreview(draft)
-  return new Response(new Uint8Array(png), {
-    headers: { "content-type": "image/png", "cache-control": "private, no-store" },
-  })
+  const { mockup, artwork } = await renderPreview(draft)
+  const headers = new Headers({ "content-type": "image/png", "cache-control": "private, no-store" })
+  if (artwork) {
+    const owner = await designOwner(true)
+    const result = await designBackend("previews", {
+      method: "POST",
+      body: JSON.stringify({ owner, mockup: mockup.toString("base64"), artwork: artwork.toString("base64") }),
+    })
+    if (!result.ok) return new Response(null, { status: 502 })
+    const { id } = (await result.json()) as { id: string }
+    headers.set("x-ludotvor-preview", id)
+  }
+  return new Response(new Uint8Array(mockup), { headers })
 }

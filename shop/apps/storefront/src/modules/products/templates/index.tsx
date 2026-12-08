@@ -1,4 +1,5 @@
 import React, { Suspense } from "react"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 import VariantImageGallery from "@modules/products/components/image-gallery/variant-image-gallery"
 import ProductActions from "@modules/products/components/product-actions"
@@ -40,7 +41,9 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         </div>
         <div className="flex flex-col small:sticky small:top-48 small:py-0 small:max-w-[300px] w-full py-8 gap-y-12">
           <ProductOnboardingCta />
-          <ProductActions product={product} region={region} />
+          {product.handle === "ludotvor-tricko" ? (
+            <LocalizedClientLink href="/select-product">Tvoriť</LocalizedClientLink>
+          ) : <ProductActions product={product} region={region} />}
         </div>
       </div>
       <div

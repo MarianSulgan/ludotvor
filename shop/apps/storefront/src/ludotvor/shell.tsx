@@ -20,6 +20,7 @@ const navigation = [
   ["Tvoriť", "select-product"],
   ["O projekte", "about"],
   ["Kontakt", "contact"],
+  ["Košík", "cart"],
 ]
 
 const footerLinks = [

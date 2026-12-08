@@ -1,7 +1,7 @@
 "use client"
 
 import { surface } from "./theme-layout"
-import { OrderPreviewForm } from "./order-preview"
+import { ShirtApproval, type ShirtOption } from "./purchase-forms"
 import Alert from "@mui/material/Alert"
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
@@ -28,6 +28,7 @@ import {
   initialDraft,
   motifLimit,
   persistDraft,
+  products as productValues,
   restoreDesigns,
   restoreDraft,
   saveDesign,
@@ -78,9 +79,19 @@ const layouts = [
 const groups = [...new Set(motifs.map(({ region }) => region))]
 const lastPreview = "ludotvor:last-preview"
 
-function readPreview() {
-  const value = sessionStorage.getItem(lastPreview) ?? ""
-  return value.startsWith("data:image/png;base64,") ? value : ""
+function readPreview(): { image: string; id: string; product: Draft["product"] } {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(lastPreview) ?? "null")
+    if (
+      value &&
+      productValues.includes(value.product) &&
+      typeof value.image === "string" &&
+      value.image.startsWith("data:image/png;base64,")
+    ) {
+      return { image: value.image, id: typeof value.id === "string" ? value.id : "", product: value.product }
+    }
+  } catch {}
+  return { image: "", id: "", product: restoreDraft().product }
 }
 
 function blobUrl(blob: Blob) {
@@ -227,6 +238,7 @@ function Editor({ draft, update }: { draft: Draft; update: (changes: Partial<Dra
   const router = useRouter()
   const [generation, setGeneration] = useState(0)
   const [preview, setPreview] = useState("")
+  const [previewId, setPreviewId] = useState("")
   const [submitting, setSubmitting] = useState(true)
   const [message, setMessage] = useState<"saved" | "render-error" | "save-error" | null>(null)
 
@@ -235,12 +247,14 @@ function Editor({ draft, update }: { draft: Draft; update: (changes: Partial<Dra
     const controller = new AbortController()
     setSubmitting(true)
     setPreview("")
+    setPreviewId("")
     setMessage(null)
     if (!generation) {
       const savedId = new URLSearchParams(location.search).get("saved")
       const saved = savedId && restoreDesigns().find((item) => item.id === savedId)
       if (saved && JSON.stringify(saved.draft) === JSON.stringify(draft)) {
         setPreview(saved.preview)
+        setPreviewId(saved.previewId ?? "")
         setSubmitting(false)
         return
       }
@@ -251,14 +265,17 @@ function Editor({ draft, update }: { draft: Draft; update: (changes: Partial<Dra
       body: JSON.stringify(draft),
       signal: controller.signal,
     })
-      .then((response) => {
+      .then(async (response) => {
         if (!response.ok) throw Error("render failed")
-        return response.blob()
+        return {
+          image: await blobUrl(await response.blob()),
+          id: response.headers.get("x-ludotvor-preview") ?? "",
+        }
       })
-      .then(blobUrl)
-      .then((image) => {
+      .then(({ image, id }) => {
         if (!controller.signal.aborted) {
           setPreview(image)
+          setPreviewId(id)
           setSubmitting(false)
         }
       })
@@ -341,6 +358,9 @@ function Editor({ draft, update }: { draft: Draft; update: (changes: Partial<Dra
 
   return (
     <>
+      {preview && draft.product === "tshirt" && !previewId && (
+        <Alert severity="info">Ak si chceš tričko objednať, najprv vygeneruj nový vzor.</Alert>
+      )}
       {message === "saved" && (
         <Alert severity="success" onClose={() => setMessage(null)}>
           <strong>Úspešne uložené.</strong> Ak sa pozrieš do svojho{" "}
@@ -394,7 +414,7 @@ function Editor({ draft, update }: { draft: Draft; update: (changes: Partial<Dra
                 disabled={!preview || submitting}
                 onClick={() => {
                   try {
-                    saveDesign(draft, preview)
+                    saveDesign(draft, preview, previewId)
                     setMessage("saved")
                   } catch {
                     setMessage("save-error")
@@ -426,13 +446,16 @@ function Editor({ draft, update }: { draft: Draft; update: (changes: Partial<Dra
             <Button
               color="success"
               variant="contained"
-              disabled={!preview || submitting}
+              disabled={!preview || submitting || (draft.product === "tshirt" && !previewId)}
               onClick={() => {
-                sessionStorage.setItem(lastPreview, preview)
+                sessionStorage.setItem(
+                  lastPreview,
+                  JSON.stringify({ image: preview, id: previewId, product: draft.product }),
+                )
                 router.push("/sk/export")
               }}
             >
-              Chcem si to kúpiť
+              {draft.product === "tshirt" ? "Chcem si to kúpiť" : "Hotovo!"}
             </Button>
             <Typography variant="body2">
               Máte nápad na niečo iné? <SceneLink to="/contact">Napíšte nám.</SceneLink> Spravíme Vám niečo na
@@ -445,48 +468,53 @@ function Editor({ draft, update }: { draft: Draft; update: (changes: Partial<Dra
   )
 }
 
-function ExportPreview() {
-  const [preview, setPreview] = useState("")
-  const [demo, setDemo] = useState(false)
-  const [product, setProduct] = useState<Draft["product"]>("tshirt")
-  useEffect(() => {
-    setPreview(readPreview())
-    setProduct(restoreDraft().product)
-    setDemo(sessionStorage.getItem("ludotvor:demo-profile") === "true")
-  }, [])
-  return (
-    <Article title="Svoj výtvor si veru môžeš aj kúpiť.">
-      <Paragraph>
-        Je to hotové! Ak sa ti výsledok páči, pokojne si ho môžeš aj objednať. Stačí zadať veľkosť a počet
-        kusov. A ak si chceš objednať niektoré výtvory znovu, môžeš tak spraviť vo{" "}
-        <SceneLink to="/dashboard">svojom profile</SceneLink> v záložke Výtvory, keď naň jednoducho klikneš.
-      </Paragraph>
-      {!demo && (
+function ExportPreview({ options }: { options: ShirtOption[] }) {
+  const [preview, setPreview] = useState<ReturnType<typeof readPreview> | null>(null)
+  useEffect(() => setPreview(readPreview()), [])
+  if (!preview)
+    return (
+      <Article title="Svoj výtvor si veru môžeš aj kúpiť.">
+        <SceneLink to="/editor">Editor</SceneLink>
+      </Article>
+    )
+  if (preview.product === "tshirt") {
+    return (
+      <Article title="Svoj výtvor si veru môžeš aj kúpiť.">
         <Paragraph>
-          Ak si chceš svoj výtvor naozaj aj kúpiť, <SceneLink to="/login">prihlás sa</SceneLink>, prosím. Je
-          to tak pre nás jednoduchšie a pre teba pohodlnejšie. Proste najvác.
+          Je to hotové! Ak sa ti výsledok páči, pokojne si ho môžeš aj objednať. Stačí zadať veľkosť a počet
+          kusov.
         </Paragraph>
-      )}
-      {preview && (
+        {preview.image && (
+          <Box sx={surface.exportPreview}>
+            <Box component="img" src={preview.image} alt="Vygenerovaný vzor" sx={surface.exportImage} />
+          </Box>
+        )}
+        {preview.id && options.length ? (
+          <ShirtApproval options={options} preview={preview.id} />
+        ) : (
+          <SceneLink to="/editor">Editor</SceneLink>
+        )}
+      </Article>
+    )
+  }
+  return (
+    <Article title="Hotovo!">
+      {preview.image && (
         <Box sx={surface.exportPreview}>
-          <Box component="img" src={preview} alt="Vygenerovaný vzor" sx={surface.exportImage} />
+          <Box component="img" src={preview.image} alt="Vygenerovaný vzor" sx={surface.exportImage} />
         </Box>
       )}
-      <Alert severity="info">Objednávanie vlastných vzorov ešte nie je prepojené s obchodom.</Alert>
-      {demo ? (
-        <OrderPreviewForm product={product} />
-      ) : (
-        <Box sx={surface.exportPreview}>
-          <Button href="/sk" variant="outlined" color="inherit">
-            Domov
-          </Button>
-        </Box>
-      )}
+      <Alert severity="info">Taška a digitálny obrázok sú zatiaľ len na tvorenie.</Alert>
+      <Box sx={surface.exportPreview}>
+        <Button href="/sk" variant="outlined" color="inherit">
+          Domov
+        </Button>
+      </Box>
     </Article>
   )
 }
 
-export function Workshop({ scene }: { scene: WorkshopScene }) {
+export function Workshop({ scene, options = [] }: { scene: WorkshopScene; options?: ShirtOption[] }) {
   const [draft, setDraft] = useState(initialDraft)
   const [ready, setReady] = useState(false)
   const router = useRouter()
@@ -503,7 +531,7 @@ export function Workshop({ scene }: { scene: WorkshopScene }) {
     setDraft(next)
   }
 
-  if (scene === "export") return <ExportPreview />
+  if (scene === "export") return <ExportPreview options={options} />
 
   return (
     <Container maxWidth={false} component="section">

@@ -6,15 +6,15 @@ The 2017 Ľudotvor storefront is the visual and editorial reference. The [MUI th
 |---|---|
 | Home, product, layout, motifs and editor | Slovak copy, original navigation flow, six illustrations, and 33 motifs grouped by region. The [preview route](../../shop/apps/storefront/src/app/api/ludotvor/preview/route.ts) reuses the legacy grammar. The browser receives raster thumbnails and previews. |
 | About, styleguide, contact, footer and legal pages | Original Slovak text and visual assets. Contact steps remain a local preview with no delivery. |
-| Profile and order preview | Original demo login, local saved designs, and legacy export copy and form labels. Current orders and account details link to the commerce starter. The personalized order is a preview until it can carry a frozen print revision into Medusa. |
-| Medusa catalog, cart and checkout | The verified commerce starter remains available on its existing routes for the test shirt. These routes retain their original starter UI. |
+| Profile and order preview | Original demo login and local saved designs. Current orders and account details link to the commerce starter. At export, Tričko goes through size and quantity selection. Taška and Digitálne stop at the creative preview. |
+| Medusa catalog, cart and checkout | The starter catalog still uses its existing UI. The MUI cart, guest checkout and confirmation display approved artwork from Medusa. The local checkout uses manual test payment. |
 
-The local preview renderer runs in the Next.js server. It validates motif IDs against the catalogue and uses the master SVGs from the legacy source tree. Public assets include the original logo and product and layout illustrations, plus PNG motif thumbnails. Production print rendering and immutable order revisions remain in the architecture backlog.
+The local preview renderer runs in the Next.js server. For a T-shirt, it creates the mockup and raster artwork from the same composition and stores both in Postgres through a private Medusa integration. Approval binds that stored preview to the cart and exact variant. The cart and order lines carry its revision ID. The browser sees only raster mockups. The local artwork is a verification artifact. Supplier-specific print templates, private object storage, and retention for unused previews remain in the architecture backlog.
 
 ## Decisions for review
 
-- **Product selection.** The original offers Tričko, Taška, and Digitálne. All three are represented in the workshop. Decide later how to distinguish creative previews from the agreed T-shirt-only paid pilot.
-- **Checkout UI.** The legacy export copy describes profile login and the old order form. The pilot decision is guest checkout. Decide which words and visual elements to preserve when we connect approved artwork to the real cart.
+- **Product selection.** The original offers Tričko, Taška, and Digitálne. All three stay in the workshop. The local ordering path offers the white shirt because the original mockup shows a white shirt. Verify the print templates and mockups before enabling more options.
+- **Checkout UI.** The order flow uses guest checkout, the original Slovak voice, and a visible test-payment label. The historic login remains a profile demo.
 - **Historical information.** The original legal pages contain placeholder company identifiers, shipping prices in Slovak crowns, and old delivery and privacy statements. The styleguide names Merriweather once while the original SCSS uses Montserrat. The local migration preserves this text and follows the original implemented typeface. Replacement copy goes through the merchant review in [LEG-04](backlogs/legal.md#leg-04).
 - **Forms and account.** Confirm the contact destination and decide how to transition from the original profile demo to real Medusa accounts. The guest purchase decision can remain independent of accounts.
 
