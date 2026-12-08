@@ -2,6 +2,15 @@
 
 > „Ľudo, tvor. A ľud tvoril.“
 
+## Ľudotvor 2.0
+
+The production blueprint starts with the [architecture](docs/2.0/architecture.md).
+The [master plan](docs/2.0/master-plan.md) links the milestones and working backlogs.
+The [decision and evidence log](docs/2.0/decisions-and-evidence.md) records agreed
+scope, open assumptions, and the evidence needed to resolve them.
+
+The usage instructions below apply to the 2017 prototype.
+
 ## Usage
 How to use.
 
