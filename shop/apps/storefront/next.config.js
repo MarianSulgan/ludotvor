@@ -1,4 +1,5 @@
 const checkEnvVariables = require("./check-env-variables")
+const path = require("node:path")
 
 checkEnvVariables()
 
@@ -13,6 +14,10 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   agentRules: false,
+  outputFileTracingRoot: path.join(__dirname, "../../.."),
+  outputFileTracingIncludes: {
+    "/api/ludotvor/preview": ["../../../public/svg/*.svg", "./public/ludotvor/*.png"],
+  },
   reactStrictMode: true,
   async headers() {
     return [

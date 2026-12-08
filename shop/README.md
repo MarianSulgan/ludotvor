@@ -30,6 +30,9 @@ corepack pnpm dev
 - [Storefront](http://localhost:8000/sk)
 - [Back office](http://localhost:9000/app)
 
+The home and creation flow use the original Ľudotvor copy and assets on an MUI
+theme. See the [storefront migration notes](../docs/2.0/storefront-migration.md).
+
 The dev servers bind to loopback. Keep the development environment files local. The starter includes generic storefront UI and policy examples. Before any live sale, replace those fixtures, implement the private generator and fulfillment integration, and complete the launch checks in the [2.0 plan](../docs/2.0/master-plan.md).
 
 ## Source

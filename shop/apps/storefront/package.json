@@ -16,11 +16,17 @@
   },
   "dependencies": {
     "@adyen/adyen-web": "^6.46.0",
+    "@emotion/cache": "11.14.0",
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@fontsource/montserrat": "5.3.1",
     "@headlessui/react": "^2.2.0",
     "@medusajs/icons": "2.23.2",
     "@medusajs/instantsearch-adapter": "2.23.2",
     "@medusajs/js-sdk": "2.23.2",
     "@medusajs/ui-preset": "2.23.2",
+    "@mui/material": "9.6.0",
+    "@mui/material-nextjs": "9.6.0",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-slider": "^1.4.7",
     "@stripe/react-stripe-js": "^5.3.0",
@@ -36,6 +42,7 @@
     "react-dom": "19.0.5",
     "react-instantsearch": "^7.46.0",
     "server-only": "^0.0.1",
+    "sharp": "0.35.6",
     "tailwindcss-radix": "^2.8.0"
   },
   "devDependencies": {

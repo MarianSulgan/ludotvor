@@ -24,6 +24,7 @@
 | E-05 | Open | Which asset versions can be sold, and what merchant, tax, consumer and retention obligations apply to the actual offer? | Merchant and reviewers · [legal backlog](backlogs/legal.md) |
 | E-06 | Open | Can the deployed system recover a paid order safely and can the operator handle its exceptions? | Engineering and Operations · [ENG-09](backlogs/engineering.md#eng-09) · [ENG-10](backlogs/engineering.md#eng-10) · [OPS-04](backlogs/operations.md#ops-04) |
 | E-07 | Verified locally | The storefront home and product page, image, and Admin returned HTTP 200. An authenticated Admin query found the same eight-variant Slovakia/EUR shirt as the storefront API. A guest order using Medusa's manual test payment provider appeared in Admin as order #1. | Engineering · [ENG-02](backlogs/engineering.md#eng-02) · [local shop guide](../../shop/README.md) |
+| E-08 | Verified locally | The MUI storefront preserves the original creation flow. On a narrow browser viewport, a shirt design could be created, previewed, saved, and taken to the local order preview. HTTP checks returned raster previews for all three layouts. | Product and Engineering · [migration notes](storefront-migration.md) · [ENG-03](backlogs/engineering.md#eng-03) |
 
 ## How to record new evidence
 

@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import "styles/globals.css"
 
 import { listCartOptions, retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
