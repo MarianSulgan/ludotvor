@@ -23,6 +23,7 @@
 | E-04 | Open | Who wants the shirt at the quoted price, and can they approve a design on mobile without help? | Product and Design · [PD-01](backlogs/product.md#pd-01) · [PD-02](backlogs/product.md#pd-02) |
 | E-05 | Open | Which asset versions can be sold, and what merchant, tax, consumer and retention obligations apply to the actual offer? | Merchant and reviewers · [legal backlog](backlogs/legal.md) |
 | E-06 | Open | Can the deployed system recover a paid order safely and can the operator handle its exceptions? | Engineering and Operations · [ENG-09](backlogs/engineering.md#eng-09) · [ENG-10](backlogs/engineering.md#eng-10) · [OPS-04](backlogs/operations.md#ops-04) |
+| E-07 | Verified locally | The storefront home and product page, image, and Admin returned HTTP 200. An authenticated Admin query found the same eight-variant Slovakia/EUR shirt as the storefront API. A guest order using Medusa's manual test payment provider appeared in Admin as order #1. | Engineering · [ENG-02](backlogs/engineering.md#eng-02) · [local shop guide](../../shop/README.md) |
 
 ## How to record new evidence
 

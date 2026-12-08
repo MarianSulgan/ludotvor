@@ -18,13 +18,15 @@ Create one supplier-format file from existing motifs and generate its matching m
 
 **Bootstrap the private commerce stack**
 
-M1 · Ready · Engineering
+M1 · In progress · Engineering
 
 **Depends on** None
 
 Set up Next.js and Medusa v2 with reproducible dependencies, Postgres, Redis, worker mode, private storage, and Stripe test configuration.
 
 **Acceptance evidence** A documented local command starts the stack. CI builds it with locked dependencies and test secrets. One Slovakia/EUR variant is purchasable in test mode.
+
+**Local milestone** The [shop guide](../../../shop/README.md) covers the running storefront and Admin. The local checkout uses Medusa's manual test payment provider. Production Redis, worker deployment, private storage, Stripe test integration, and CI still need verification.
 
 ### ENG-03
 

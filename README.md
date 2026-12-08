@@ -9,6 +9,9 @@ The [master plan](docs/2.0/master-plan.md) links the milestones and working back
 The [decision and evidence log](docs/2.0/decisions-and-evidence.md) records agreed
 scope, open assumptions, and the evidence needed to resolve them.
 
+The [local shop guide](shop/README.md) covers running the 2.0 storefront and
+Medusa back office.
+
 The usage instructions below apply to the 2017 prototype.
 
 ## Usage
